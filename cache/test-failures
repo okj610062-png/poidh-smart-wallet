@@ -1,0 +1,1 @@
+{"version":1,"failures":[{"contract":"test/LifecycleE2E.t.sol:LifecycleE2ETest","test":"test_FullLifecycle_IssuerIsSmartAccount"}]}

@@ -1,0 +1,1 @@
+{"abi":[{"type":"receive","stateMutability":"payable"},{"type":"function","name":"callV3","inputs":[{"name":"v3","type":"address","internalType":"address"},{"name":"data","type":"bytes","internalType":"bytes"}],"outputs":[],"stateMutability":"payable"}],"id":19}

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>poidh smart — smart wallet frontend for poidh</title>
+  <meta name="description" content="Fund and manage poidh bounties from any EIP-7702 account. Non-custodial, no contract changes.">
+  <meta name="theme-color" content="#070708">
+
+  <meta property="og:title" content="poidh smart — smart wallet frontend for poidh">
+  <meta property="og:description" content="Fund and manage poidh bounties from any EIP-7702 account. Non-custodial, no contract changes.">
+  <meta property="og:image" content="./og.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070708'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='18' fill='%23c3f53c' text-anchor='middle'%3Ep%3C/text%3E%3C/svg%3E">
+  <style>
+:root {
+  --bg: #070708;
+  --panel: #0d0e10;
+  --panel-edge: #1e2126;
+  --text: #e9eef2;
+  --muted: #98a2ad;
+  --lime: #c3f53c;
+  --violet: #a975ff;
+  --danger: #ff6b6b;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  background-image:
+    linear-gradient(rgba(195, 245, 60, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(195, 245, 60, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(255,255,255,0.012) 0 1px, transparent 1px 4px);
+  z-index: 0;
+}
+
+main, header, footer { position: relative; z-index: 1; }
+
+a { color: var(--lime); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+code, .mono { font-family: var(--mono); }
+
+code {
+  background: rgba(255,255,255,0.06);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  font-size: 0.92em;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+  border-bottom: 1px solid var(--panel-edge);
+  backdrop-filter: blur(6px);
+}
+
+.brand {
+  font-family: var(--mono);
+  font-size: 1.2rem;
+  color: var(--text);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.brand:hover { text-decoration: none; color: var(--lime); }
+.brand-accent { color: var(--lime); }
+
+.header-nav { display: flex; align-items: center; gap: 1rem; }
+.header-nav a { color: var(--muted); font-size: 0.92rem; }
+.header-nav a:hover { color: var(--lime); }
+
+.hero {
+  padding: clamp(3rem, 9vw, 7rem) clamp(1rem, 4vw, 3rem);
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  color: var(--violet);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  margin: 0 0 0.75rem;
+}
+
+.hero h1 {
+  font-family: var(--mono);
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  margin: 0 0 0.75rem;
+  line-height: 1.05;
+  color: var(--text);
+  text-shadow: 0 0 28px rgba(195, 245, 60, 0.22);
+}
+
+.tagline { color: var(--muted); font-size: 1.1rem; max-width: 42rem; margin: 0 0 1.5rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.hero-note { color: var(--muted); font-size: 0.9rem; max-width: 46rem; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 999px;
+  padding: 0.62rem 1.15rem;
+  font-size: 0.95rem;
+  font-family: inherit;
+  cursor: pointer;
+  background: rgba(255,255,255,0.03);
+  color: var(--text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.btn:hover:not(:disabled) { border-color: var(--lime); box-shadow: 0 0 18px rgba(195,245,60,0.15); transform: translateY(-1px); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primary { background: var(--lime); color: #101503; border-color: var(--lime); font-weight: 650; }
+.btn.primary:hover:not(:disabled) { box-shadow: 0 0 26px rgba(195,245,60,0.35); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 0.4rem 0.85rem; font-size: 0.85rem; }
+.btn:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+
+main { max-width: 66rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 4rem; }
+
+.step { margin-top: clamp(2.5rem, 6vw, 4rem); }
+.step-heading { display: flex; gap: 1rem; align-items: flex-start; margin-bottom: 1rem; }
+.step-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; border-radius: 50%;
+  border: 1px solid var(--violet); color: var(--violet);
+  font-family: var(--mono); flex-shrink: 0;
+}
+.step h2 { margin: 0; font-family: var(--mono); font-size: 1.3rem; }
+.step-heading p { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.92rem; }
+
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover { border-color: rgba(195, 245, 60, 0.4); box-shadow: 0 0 24px rgba(195, 245, 60, 0.08); }
+
+.field { display: block; margin-bottom: 1rem; }
+.field span { display: block; color: var(--muted); font-size: 0.85rem; margin-bottom: 0.35rem; }
+input {
+  width: 100%;
+  background: rgba(0,0,0,0.55);
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  color: var(--text);
+  padding: 0.65rem 0.8rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+input:focus { border-color: var(--violet); outline: none; }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; }
+.gap { gap: 0.6rem; }
+
+.status-note { color: var(--muted); font-size: 0.9rem; margin: 0.75rem 0 0; min-height: 1em; overflow-wrap: anywhere; }
+.status-note a { word-break: break-all; }
+.pill {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--violet);
+  color: var(--violet);
+  font-size: 0.8rem;
+  font-family: var(--mono);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+.pill.large { font-size: 0.9rem; margin: 0.75rem 0 0.35rem; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 rgba(169,117,255,0); } 50% { box-shadow: 0 0 14px rgba(169,117,255,0.35); } }
+
+.draft-card, .bounty-card {
+  margin-top: 1rem;
+  border-top: 1px solid var(--panel-edge);
+  padding-top: 1rem;
+}
+.draft-head { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.draft-head h3 { margin: 0; font-family: var(--mono); }
+.draft-description { color: var(--muted); }
+.draft-meta { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; margin: 1rem 0; }
+.draft-meta div { min-width: 8rem; }
+.draft-meta dt { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.draft-meta dd { margin: 0.15rem 0 0; font-family: var(--mono); font-size: 0.95rem; overflow-wrap: anywhere; }
+
+.claims-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.claims-list li {
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  padding: 0.7rem 0; border-bottom: 1px solid var(--panel-edge);
+  font-size: 0.92rem;
+}
+.claims-list .claim-name { font-family: var(--mono); }
+
+.voting-panel, #votingPanel { margin: 1rem 0; padding-top: 1rem; border-top: 1px solid var(--panel-edge); }
+#votingPanel h4, #claimsPanel h4 { margin: 0 0 0.5rem; font-family: var(--mono); font-size: 1rem; }
+
+.how-list { margin: 0; padding-left: 1.1rem; color: var(--muted); }
+.how-list li + li { margin-top: 0.75rem; }
+.how-list strong { color: var(--text); }
+
+.site-footer {
+  border-top: 1px solid var(--panel-edge);
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.footer-links { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 0.75rem; }
+
+.dialog {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.65); padding: 1rem;
+}
+.dialog[hidden] { display: none; }
+.dialog-inner {
+  background: var(--panel);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  max-width: 28rem; width: 100%;
+  padding: 1.25rem;
+  box-shadow: 0 0 40px rgba(0,0,0,0.6);
+}
+.dialog-inner h3 { margin: 0 0 0.5rem; font-family: var(--mono); }
+.dialog-inner p { color: var(--muted); font-size: 0.92rem; margin: 0 0 1rem; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .site-header { flex-direction: column; align-items: flex-start; }
+  .hero { text-align: left; }
+  .step-heading { flex-direction: row; }
+  .draft-meta { gap: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pill { animation: none; }
+  .btn { transition: none; }
+  .btn:hover:not(:disabled) { transform: none; }
+}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./index.html">poidh <span class="brand-accent">smart</span></a>
+    <nav class="header-nav">
+      <a href="https://poidh.xyz/base/bounty/1608" target="_blank" rel="noopener">bounty #1608</a>
+      <a href="#how-it-works">how it works</a>
+      <button id="connectTop" class="btn ghost small" type="button">Connect wallet</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="heroTitle">
+      <p class="eyebrow">poidh bounty #1608</p>
+      <h1 id="heroTitle">poidh smart</h1>
+      <p class="tagline">Fund and manage poidh bounties from your smart wallet — no contract changes, fully non-custodial.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="https://poidh.xyz/base/bounty/1608" target="_blank" rel="noopener">View bounty on poidh</a>
+        <a class="btn ghost" href="#create">Create a bounty</a>
+      </div>
+      <p class="hero-note">PoidhV3 requires <code>msg.sender == tx.origin</code> for creation. EIP-7702 accounts pass this natively; contract wallets are detected and guided.</p>
+    </section>
+
+    <section class="step" id="draft" aria-labelledby="draftTitle">
+      <div class="step-heading"><span class="step-number">1</span><div><h2 id="draftTitle">Load a poidh draft</h2><p>Paste a poidh draft URL or IPFS CID.</p></div></div>
+      <div class="card">
+        <label class="field">
+          <span>Draft URL or CID</span>
+          <input id="draftInput" type="url" spellcheck="false" placeholder="https://poidh.xyz/d/&lt;cid&gt;" value="https://poidh.xyz/d/bafkreibk5inddzrd6obxrrc4jlih3icpdsoperai7w3a2upak72fhjkgkm">
+        </label>
+        <div class="row gap">
+          <button id="loadDraft" class="btn primary" type="button">Load draft</button>
+          <button id="loadExample" class="btn ghost" type="button">Load example</button>
+        </div>
+        <p id="draftStatus" class="status-note" role="status" aria-live="polite"></p>
+        <div id="draftCard" class="draft-card" hidden>
+          <div class="draft-head">
+            <h3 id="draftTitleValue"></h3>
+            <span id="draftBadge" class="pill"></span>
+          </div>
+          <p id="draftDescription" class="draft-description"></p>
+          <dl class="draft-meta">
+            <div><dt>Amount</dt><dd id="draftAmount"></dd></div>
+            <div><dt>Chain</dt><dd id="draftChain"></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="step" id="wallet" aria-labelledby="walletTitle">
+      <div class="step-heading"><span class="step-number">2</span><div><h2 id="walletTitle">Connect wallet</h2><p>Your wallet is classified by <code>eth_getCode</code> before any transaction.</p></div></div>
+      <div class="card">
+        <div class="row gap">
+          <button id="connectWallet" class="btn primary" type="button">Connect wallet</button>
+          <button id="switchBase" class="btn ghost small" type="button">Base</button>
+          <button id="switchArbitrum" class="btn ghost small" type="button">Arbitrum</button>
+          <button id="switchMainnet" class="btn ghost small" type="button">Mainnet</button>
+        </div>
+        <div id="walletInfo" class="wallet-info" hidden>
+          <dl class="draft-meta">
+            <div><dt>Address</dt><dd id="walletAddress" class="mono"></dd></div>
+            <div><dt>Network</dt><dd id="walletChain"></dd></div>
+          </dl>
+          <p id="walletKind" class="pill large" role="status" aria-live="polite"></p>
+          <p id="walletAdvice" class="status-note"></p>
+        </div>
+        <p id="walletStatus" class="status-note" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="step" id="create" aria-labelledby="createTitle">
+      <div class="step-heading"><span class="step-number">3</span><div><h2 id="createTitle">Create &amp; fund bounty</h2><p>The transaction is signed by your own wallet; no relayer involved.</p></div></div>
+      <div class="card">
+        <p id="createSummary" class="status-note"></p>
+        <button id="createBounty" class="btn primary" type="button" disabled>Create &amp; fund bounty</button>
+        <p id="createStatus" class="status-note" role="status" aria-live="polite"></p>
+        <p id="createResult" class="status-note" hidden><a id="createResultLink" class="link" target="_blank" rel="noopener">View on poidh</a></p>
+      </div>
+    </section>
+
+    <section class="step" id="manage" aria-labelledby="manageTitle">
+      <div class="step-heading"><span class="step-number">4</span><div><h2 id="manageTitle">Manage bounty</h2><p>Read bounty state and claims, then act from the connected wallet.</p></div></div>
+      <div class="card">
+        <label class="field">
+          <span>Bounty URL or on-chain ID</span>
+          <input id="manageInput" type="text" spellcheck="false" placeholder="https://poidh.xyz/base/bounty/1608 or 1608">
+        </label>
+        <div class="row gap">
+          <button id="loadBounty" class="btn primary" type="button">Load bounty</button>
+          <button id="checkWithdraw" class="btn ghost" type="button">Check withdrawable</button>
+        </div>
+        <p id="manageStatus" class="status-note" role="status" aria-live="polite"></p>
+        <div id="bountyCard" class="bounty-card" hidden>
+          <div class="draft-head">
+            <h3 id="bountyName"></h3>
+            <span id="bountyBadge" class="pill"></span>
+          </div>
+          <p id="bountyDescription" class="draft-description"></p>
+          <dl class="draft-meta">
+            <div><dt>Amount</dt><dd id="bountyAmount"></dd></div>
+            <div><dt>Issuer</dt><dd id="bountyIssuer" class="mono"></dd></div>
+            <div><dt>Claimer</dt><dd id="bountyClaimer" class="mono"></dd></div>
+          </dl>
+          <div id="votingPanel" hidden>
+            <h4>Voting in progress</h4>
+            <p id="votingClaim"></p>
+            <dl class="draft-meta"><div><dt>Deadline</dt><dd id="votingDeadline"></dd></div></dl>
+            <div class="row gap">
+              <button id="voteYes" class="btn primary small" type="button">Vote YES</button>
+              <button id="voteNo" class="btn ghost small" type="button">Vote NO</button>
+              <button id="resolveVote" class="btn ghost small" type="button">Resolve vote</button>
+            </div>
+          </div>
+          <div id="claimsPanel">
+            <h4>Claims</h4>
+            <ul id="claimsList" class="claims-list"></ul>
+          </div>
+          <div class="row gap">
+            <button id="cancelBounty" class="btn ghost small" type="button">Cancel bounty</button>
+            <button id="withdraw" class="btn ghost small" type="button">Withdraw</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="step how" id="how-it-works" aria-labelledby="howTitle">
+      <div class="step-heading"><span class="step-number">ℹ</span><div><h2 id="howTitle">How it works</h2><p>PoidhV3 enforces <code>msg.sender == tx.origin</code> for creation only.</p></div></div>
+      <div class="card">
+        <ul class="how-list">
+          <li><strong>EIP-7702 delegated accounts satisfy the origin gate natively.</strong> Delegation executes inside the EOA frame, so the compatibility layer is invisible to PoidhV3.</li>
+          <li><strong>Safe / ERC-4337 contract wallets cannot create bounties directly.</strong> PoidhV3 reverts <code>ContractsCannotCreateBounties()</code> (<code>0x4b087ad8</code>). The app classifies your wallet and guides you; management functions (accept, vote, withdraw) are not origin-gated the same way.</li>
+          <li><strong>External contributors change the rules.</strong> When a bounty has had external contributors, PoidhV3 requires nominations instead of direct acceptance; the app checks <code>everHadExternalContributor</code> and offers <em>Nominate for vote</em> automatically.</li>
+          <li><strong>No relayers, no operator keys, no custodians.</strong> Every transaction is signed by the user's own wallet. The winning claim NFT is transferred by PoidhV3 itself to the issuer address on accept, so it lands in the smart account.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="https://poidh.xyz/base/bounty/1608" target="_blank" rel="noopener">poidh bounty #1608</a>
+      <a href="https://docs.poidh.xyz" target="_blank" rel="noopener">poidh docs</a>
+      <a href="#" id="githubLink" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p>poidh smart is a standalone frontend for poidh. No contract changes, fully non-custodial.</p>
+  </footer>
+
+  <div id="confirmDialog" class="dialog" hidden>
+    <div class="dialog-inner">
+      <h3>Confirm transaction</h3>
+      <p id="confirmMessage"></p>
+      <div class="row gap">
+        <button id="confirmYes" class="btn primary" type="button">Confirm</button>
+        <button id="confirmNo" class="btn ghost" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const inPublic = /\/public(?:\/index\.html)?$/.test(location.pathname);
+    import(inPublic ? '../src/app.js' : './src/app.js').catch((err) => {
+      const note = document.getElementById('createSummary');
+      if (note) note.textContent = 'Could not load the app module: ' + (err && err.message ? err.message : 'unknown error');
+    });
+  </script>
+</body>
+</html>
