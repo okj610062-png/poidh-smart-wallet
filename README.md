@@ -4,7 +4,7 @@
 
 **Fund and manage poidh bounties from your smart wallet — no contract changes, fully non-custodial.**
 
-- Live app: *(see GitHub Pages / deployment below)*
+- Live app: https://okj610062-png.github.io/poidh-smart-wallet/
 - Bounty: https://poidh.xyz/base/bounty/1608
 - Poidh contracts are untouched: `PoidhV3` on Base `0x5555Fa783936C260f77385b4E153B9725feF1719`, claim NFT `0x27E117Cc9A8DA363442e7Bd0618939E3EEEACF6A`.
 
