@@ -1,0 +1,17 @@
+{
+  "name": "poidh smart",
+  "short_name": "poidh smart",
+  "description": "Fund and manage poidh bounties from any EIP-7702 account. Non-custodial, no contract changes.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070708",
+  "theme_color": "#070708",
+  "icons": [
+    {
+      "src": "./og.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
