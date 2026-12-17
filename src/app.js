@@ -184,15 +184,21 @@ function updateCreateSummary() {
   if (createButton) createButton.disabled = !(state.walletKind && state.walletKind.canCreate);
 }
 
-/** Escape HTML then render a tiny safe subset of markdown (bold, italic, code, line breaks). */
+/** Escape HTML then render a tiny safe subset of markdown (bold, italic, code, links, lists, line breaks). */
 function renderMarkdownLite(text) {
   const esc = String(text || '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return esc
+  let out = esc
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
     .replace(/`([^`\n]+)`/g, '<code>$1</code>')
-    .replace(/\n{2,}/g, '<br><br>')
-    .replace(/\n/g, '<br>');
+    .replace(/\n{2,}/g, '\n\n');
+  // wrap dash/asterisk bullet runs in <ul>
+  out = out.replace(/(?:^|\n)((?:[ \t]*[-*][ \t]+[^\n]+\n?)+)/g, (m, block) => {
+    const items = block.trim().split('\n').map((l) => '<li>' + l.replace(/^[ \t]*[-*][ \t]+/, '') + '</li>').join('');
+    return '\n<ul>' + items + '</ul>';
+  });
+  return out.replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>');
 }
 
 async function loadDraft() {
